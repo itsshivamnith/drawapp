@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  adminRooms Room[]  @relation("AdminRooms")
+  chats      Chat[]
+
+  @@map("users")
+}
+
+model Room {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  adminId   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  admin User   @relation("AdminRooms", fields: [adminId], references: [id], onDelete: Cascade)
+  chats Chat[]
+
+  @@map("rooms")
+}
+
+model Chat {
+  id        Int      @id @default(autoincrement())
+  roomId    String
+  userId    String
+  message   String
+  createdAt DateTime @default(now())
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("chats")
+}
